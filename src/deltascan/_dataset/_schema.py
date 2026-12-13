@@ -1,11 +1,12 @@
 from functools import cached_property
 
+import oddments as odd
 import polars as pl
 
 from .._column import Column
 
 
-class Schema(object):
+class Schema(odd.InitOnceMixin):
     '''
     Description
     --------------------
@@ -17,8 +18,8 @@ class Schema(object):
         Dataset instance to which the schema belongs.
     _dict : OrderedDict
         Dictionary returned by 'lf.collect_schema()'.
-    df : pl.DataFrame
-        See '_init_frame()' documentation below.
+    _df : pl.DataFrame
+        See _init_df() documentation below.
     '''
 
     #╭-------------------------------------------------------------------------╮
@@ -37,7 +38,7 @@ class Schema(object):
         self._dataset = dataset
         self._dict = lf.collect_schema()
         self._validate_summary_name()
-        self.df = self._init_frame()
+        self._init_df()
 
 
     #╭-------------------------------------------------------------------------╮
@@ -92,6 +93,11 @@ class Schema(object):
         return list(self._dict.keys())
 
 
+    @property
+    def df(self):
+        return self._df
+
+
     #╭-------------------------------------------------------------------------╮
     #| Instance Methods                                                        |
     #╰-------------------------------------------------------------------------╯
@@ -127,7 +133,8 @@ class Schema(object):
         return Column(name=name, dataset=self._dataset)
 
 
-    def _init_frame(self):
+    @odd.validated_init()
+    def _init_df(self):
         '''
         Description
         ------------
@@ -147,12 +154,10 @@ class Schema(object):
         '''
 
         rows = []
-        renames = {'String': 'Utf8'}
 
         for k, v in self._dict.items():
             kind = self._identify_kind(k)
             dtype = str(v)
-            dtype = renames.get(dtype.title(), dtype)
             rows.append([k, kind, dtype])
 
         schema = {
@@ -208,6 +213,6 @@ class Schema(object):
             return 'String'
 
         raise NotImplementedError(
-            f'Failed to categorize data type {dtype!r} for '
-            f'column {column!r} into a known type category.'
+            f'Failed to categorize data type {dtype!r} for column {column!r} '
+            'into a known type category.'
             )

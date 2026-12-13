@@ -44,7 +44,7 @@ wheels = [
 
 [[package]]
 name = "deltascan"
-version = "0.3.4"
+version = "0.3.5"
 source = { editable = "." }
 dependencies = [
     { name = "clockwork" },
@@ -58,9 +58,9 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "clockwork", specifier = ">=0.8.0" },
-    { name = "oddments", specifier = ">=0.10.1" },
+    { name = "oddments", specifier = ">=0.11.0" },
     { name = "pandas", specifier = ">=3.0.6" },
-    { name = "pathpilot", specifier = ">=0.8.1" },
+    { name = "pathpilot", specifier = ">=0.9.0" },
     { name = "polars", specifier = ">=2.0.0" },
     { name = "pyarrow", specifier = ">=26.0.0" },
 ]
@@ -173,7 +173,7 @@ wheels = [
 
 [[package]]
 name = "oddments"
-version = "0.10.1"
+version = "0.11.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
@@ -181,9 +181,9 @@ dependencies = [
     { name = "polars" },
     { name = "pyarrow" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/40/43/5f6d866bce4f5268477def26215b3ea88a055feb233d16b0dbac7fb547a8/oddments-0.10.1.tar.gz", hash = "sha256:a2d5ae840cfe7245dfd22fd3ab7ab797efb582ca6b21000de0ed8d98afa17326", size = 42813, upload-time = "2026-10-19T01:08:38.925Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ee/a1/ecfefc0d85e05836d09c0bda08674ef3856f546553a03557db6ffd91e868/oddments-0.11.0.tar.gz", hash = "sha256:b0a582a85a1955ea8894aa11c83a94a90ecb1986333ff74d6a02300e968b8779", size = 45946, upload-time = "2026-12-12T23:13:26.828Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a6/a3/323100501cb8971de9b9ccf6bce22dc20d5dc611c1aedd5950dcd94c8fb7/oddments-0.10.1-py3-none-any.whl", hash = "sha256:47792988224c9956276d8308d85994c2606eead7bc3455b7187f85dc70392f47", size = 37056, upload-time = "2026-10-19T01:08:37.818Z" },
+    { url = "https://files.pythonhosted.org/packages/54/38/3dc893eee2fb9b98643966918b0789ded69ec9c4f3d3f6ddbdf003002c07/oddments-0.11.0-py3-none-any.whl", hash = "sha256:564841a79a051814947714784e4761bb8cf01b4620eb5f2b013c1a4b7a9cc6bd", size = 41049, upload-time = "2026-12-12T23:13:26.029Z" },
 ]
 
 [[package]]
@@ -253,7 +253,7 @@ wheels = [
 
 [[package]]
 name = "pathpilot"
-version = "0.8.1"
+version = "0.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cachegrab" },
@@ -266,9 +266,9 @@ dependencies = [
     { name = "polars" },
     { name = "xlsxwriter" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/64/67/653491209008b3c9f3d2a13ef814b55c149be9259caf68f491b2ad9d6429/pathpilot-0.8.1.tar.gz", hash = "sha256:8b5ac7d22e9c969934e91fe21b2c51816656496039d05b3a34b2b51fda481de7", size = 54241, upload-time = "2026-11-12T17:25:47.311Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/2e/5a/f1a4b2226a04743db4ce1e9b765d37cd4e0c14c95a02bea4bad254d82f04/pathpilot-0.9.0.tar.gz", hash = "sha256:572143a7aa4044f8a85a41190718cce7becf0a070fb823d2a8787b5c35646adc", size = 54326, upload-time = "2026-12-12T23:25:12.169Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/59/94/b1a21cc3d6f0d0bfeafba6b727d44663673a192628a5abc5962344e8e355/pathpilot-0.8.1-py3-none-any.whl", hash = "sha256:cfa54fb8ad5e1c0b921227bb168c53b55eca4db7875973933d02594b6b146342", size = 45153, upload-time = "2026-11-12T17:25:46.047Z" },
+    { url = "https://files.pythonhosted.org/packages/e3/e7/bead77e072871e0c0aa66a79e27e0fbc9b1d140c2b4fc7d6ce4c9bd0d487/pathpilot-0.9.0-py3-none-any.whl", hash = "sha256:ef160e9d495a41ee9af474925665cb37cc8b6bca8fb984d26a1e8230baeaadf1", size = 45243, upload-time = "2026-12-12T23:25:11.285Z" },
 ]
 
 [[package]]

@@ -8,6 +8,7 @@ import polars as pl
 
 from ._column import *
 from ._dataset import Dataset
+from ._constants import _NON_BLANK_STRING
 from ._context_columns import ContextColumns
 from ._unified_schema import UnifiedSchema
 
@@ -169,13 +170,13 @@ class DeltaScan(
         '''
 
         # initialize miscellaneous attributes from user parameters
-        self._join_on = odd.sanitize_subset(join_on)
-        self._delta_alias = self._init_delta_alias(delta_alias)
-        self._column_template = self._init_column_template(column_template)
-        self._summary_name = self._init_summary_name(summary_name)
-        self._dimensions = self._init_dimensions(dimensions)
-        self._ignore_columns = self._init_ignore_columns(ignore_columns)
-        self._tolerance = self._init_tolerance(tolerance)
+        self._init_join_on(join_on)
+        self._init_delta_alias(delta_alias)
+        self._init_column_template(column_template)
+        self._init_summary_name(summary_name)
+        self._init_dimensions(dimensions)
+        self._init_ignore_columns(ignore_columns)
+        self._init_tolerance(tolerance)
 
         # initialize boolean attributes from user parameters
         vd = odd.Validator(types=bool)
@@ -190,7 +191,7 @@ class DeltaScan(
             }.items():
 
             vd.validate(value, name)
-            self._init_internal_attr(name=name, value=value)
+            self._init_internal_attr(name, value)
 
         # initialize left & right datasets
         self._left_data = Dataset(
@@ -477,8 +478,8 @@ class DeltaScan(
 
         if file.ext != ext:
             raise ValueError(
-                "Invalid file extension for 'path'. "
-                f"Expected {ext!r}, got: {file.ext!r}"
+                f"Invalid file extension for 'path'. Expected {ext!r}, got: "
+                f"{file.ext!r}"
                 )
 
         file.save(self.results, df_backend='polars', **kwargs)
@@ -486,34 +487,18 @@ class DeltaScan(
         return file
 
 
-    def _init_delta_alias(self, value):
-        (
-        odd.Validator(
-            types=str,
-            allow_blank=False,
-            )
-        .validate(
-            value,
-            'delta_alias',
-            )
-        )
+    @odd.validated_init()
+    def _init_join_on(self, value):
+        return odd.sanitize_subset(value)
 
+
+    @odd.validated_init(validator=_NON_BLANK_STRING)
+    def _init_delta_alias(self, value):
         return value
 
 
-    def _init_column_template(self, value):
-        name = 'column_template'
-
-        (
-        odd.Validator(
-            types=str,
-            allow_blank=False,
-            )
-        .validate(
-            value,
-            name,
-            )
-        )
+    @odd.validated_init(validator=_NON_BLANK_STRING)
+    def _init_column_template(self, value, *, name):
 
         for placeholder in ['{alias}','{column}']:
             if placeholder not in value:
@@ -530,50 +515,38 @@ class DeltaScan(
         return value
 
 
+    @odd.validated_init(validator=_NON_BLANK_STRING)
     def _init_summary_name(self, value):
-        (
-        odd.Validator(
-            types=str,
-            allow_blank=False,
-            )
-        .validate(
-            value,
-            'summary_name',
-            )
-        )
-
         return value
 
 
-    def _init_dimensions(self, value):
+    @odd.validated_init()
+    def _init_dimensions(self, value, *, name):
+
         result = odd.sanitize_subset(
             subset=value,
             superset=['rows','columns','values'],
-            subset_name='dimensions',
+            subset_name=name,
             )
 
         return set(result)
 
 
+    @odd.validated_init()
     def _init_ignore_columns(self, value):
         columns = odd.sanitize_subset(value)
         return set(columns or [])
 
 
-    def _init_tolerance(self, value):
-        (
-        odd.Validator(
-            types=Real,
-            min_value=0,
-            min_inclusive=True,
-            require_finite=True,
-            )
-        .validate(
-            value,
-            'tolerance',
-            )
+    @odd.validated_init(
+        validator={
+            'types': Real,
+            'min_value': 0,
+            'min_inclusive': True,
+            'require_finite': True,
+            }
         )
-
+    def _init_tolerance(self, value):
         return value
 
 
@@ -1018,7 +991,7 @@ class DeltaScan(
 
             df = df.drop(row_diff.name)
 
-        # return early if there are no matched rows or values are result-of-scope
+        # return early if there are no matched rows or values are out-of-scope
         if df.is_empty() or not self._vals_in_scope:
             return
 
@@ -1212,8 +1185,8 @@ class DeltaScan(
         '''
 
         schema = {
-            'Comparison': pl.Utf8,
-            'Dimension': pl.Utf8,
+            'Comparison': pl.String,
+            'Dimension': pl.String,
             'Differences': pl.Int64,
             'Matches': pl.Int64,
             'Total': pl.Int64,

@@ -44,14 +44,9 @@ class ContextColumns(
 
     def __init__(self, parent, ordered, universal, targeted):
         self._parent = parent
-
-        for name, value, kind in (
-            ('ordered', ordered, list),
-            ('universal', universal, set),
-            ('targeted', targeted, dict),
-            ):
-            odd.Validator(types=kind).validate(value, name)
-            self._init_internal_attr(name=name, value=value)
+        self._init_ordered(ordered)
+        self._init_universal(universal)
+        self._init_targeted(targeted)
 
 
     #╭-------------------------------------------------------------------------╮
@@ -76,6 +71,25 @@ class ContextColumns(
     @property
     def empty(self):
         return not self.ordered
+
+
+    #╭-------------------------------------------------------------------------╮
+    #| Instance Methods                                                        |
+    #╰-------------------------------------------------------------------------╯
+
+    @odd.validated_init(validator={'types': list})
+    def _init_ordered(self, value):
+        return value
+
+
+    @odd.validated_init(validator={'types': set})
+    def _init_universal(self, value):
+        return value
+
+
+    @odd.validated_init(validator={'types': dict})
+    def _init_targeted(self, value):
+        return value
 
 
     #╭-------------------------------------------------------------------------╮

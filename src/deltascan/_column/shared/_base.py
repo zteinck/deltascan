@@ -1,9 +1,10 @@
+import oddments as odd
 import polars as pl
 
 from ..._column import Column
 
 
-class SharedColumn(object):
+class SharedColumn(odd.InitOnceMixin):
     '''
     Description
     --------------------
@@ -52,9 +53,9 @@ class SharedColumn(object):
     def __init__(self, parent, name):
         self._parent = parent
         self._name = name
-        self._left, self._right = self._init_side_columns()
-        self._delta = self._init_delta_column()
-        self._unequal = self._init_unequal_column()
+        self._init_left_and_right()
+        self._init_delta()
+        self._init_unequal()
 
 
     #╭-------------------------------------------------------------------------╮
@@ -134,9 +135,7 @@ class SharedColumn(object):
         return Column(**kwargs)
 
 
-    def _init_side_columns(self):
-        sides = []
-
+    def _init_left_and_right(self):
         for ds in self._parent._datasets:
             col = self._make_column(
                 name=self.name,
@@ -144,16 +143,15 @@ class SharedColumn(object):
                 )
             side = col.alias
             side._expr = self._build_side_expr(side)
-            sides.append(side)
-
-        return tuple(sides)
+            self._init_internal_attr(ds.side, side)
 
 
     def _build_side_expr(self, side):
         return side.col
 
 
-    def _init_delta_column(self):
+    @odd.validated_init()
+    def _init_delta(self):
         if not self.delta_enabled:
             return None
 
@@ -172,7 +170,8 @@ class SharedColumn(object):
         return col
 
 
-    def _init_unequal_column(self):
+    @odd.validated_init()
+    def _init_unequal(self):
         name = f'_is_unequal_{self.name}'
 
         expr = pl.all_horizontal([

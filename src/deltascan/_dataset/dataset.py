@@ -5,11 +5,15 @@ import oddments as odd
 import polars as pl
 
 from .._column import Column
+from .._constants import _NON_BLANK_STRING
 from .._context_columns import ContextColumns
 from ._schema import Schema
 
 
-class Dataset(odd.ReprMixin):
+class Dataset(
+    odd.InitOnceMixin,
+    odd.ReprMixin,
+    ):
     '''
     Description
     --------------------
@@ -52,9 +56,9 @@ class Dataset(odd.ReprMixin):
     def __init__(self, parent, side, data, alias, context):
         self._parent = parent
         self._side = side
-        self._alias = self._init_alias(alias)
-        self._lf, self._schema = self._init_data(data)
-        self._context = self._init_context(context)
+        self._init_alias(alias)
+        self._init_lf_and_schema(data)
+        self._init_context(context)
 
 
     #╭-------------------------------------------------------------------------╮
@@ -171,6 +175,7 @@ class Dataset(odd.ReprMixin):
         return f'{self.alias} {dim} not in {self.other.alias}'
 
 
+    @odd.validated_init()
     def _init_alias(self, value):
         '''
         Description
@@ -189,24 +194,18 @@ class Dataset(odd.ReprMixin):
             Validated alias.
         '''
 
-        (
-        odd.Validator(
-            types=str,
-            allow_blank=False,
-            )
-        .validate(
+        _NON_BLANK_STRING.validate(
             value,
             f'{self.side}_alias',
             )
-        )
 
         if (
             self.side == 'right'
             and self._parent._left_data.alias == value
             ):
             raise ValueError(
-                "'left_alias' and 'right_alias' must be "
-                f"different, got {value!r} for both."
+                "'left_alias' and 'right_alias' must be different, got "
+                f"{value!r} for both."
                 )
 
         return value
@@ -222,7 +221,7 @@ class Dataset(odd.ReprMixin):
             )
 
 
-    def _init_data(self, data):
+    def _init_lf_and_schema(self, data):
         ''' resolves the data argument into LazyFrame and Schema instances '''
 
         # convert data to LazyFrame
@@ -275,9 +274,12 @@ class Dataset(odd.ReprMixin):
         # add side-flag column
         lf = self._add_side_flag(lf)
 
-        return lf, schema
+        # initialize internal attributes
+        self._init_internal_attr('lf', lf)
+        self._init_internal_attr('schema', schema)
 
 
+    @odd.validated_init()
     def _init_context(self, value):
         args = self._trifurcate_context(value)
         return ContextColumns(self, *args)
@@ -376,8 +378,8 @@ class Dataset(odd.ReprMixin):
 
         if join_keys:
             raise ValueError(
-                f"{param_name!r} cannot include join "
-                f"keys from 'join_on': {join_keys}"
+                f"{param_name!r} cannot include join keys from 'join_on': "
+                f"{join_keys}"
                 )
 
         return ordered, universal, targeted

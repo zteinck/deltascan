@@ -7,7 +7,7 @@ import polars as pl
 from ._column import Column
 
 
-class UnifiedSchema(object):
+class UnifiedSchema:
     '''
     Description
     --------------------
@@ -189,8 +189,8 @@ class UnifiedSchema(object):
 
         if expected_cols != df.columns:
             raise ValueError(
-                'Schema column mismatch: expected '
-                f'{expected_cols}, got {df.columns}'
+                f'Schema column mismatch: expected {expected_cols}, got '
+                f'{df.columns}'
                 )
 
         lf = df.lazy()
