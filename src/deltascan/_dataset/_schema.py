@@ -199,16 +199,14 @@ class Schema(odd.InitOnceMixin):
             return 'Numeric'
         elif dtype.is_temporal():
             return 'Temporal'
-        elif dtype.is_(pl.Boolean):
+        elif dtype == pl.Boolean:
             return 'Boolean'
-        elif dtype.is_(pl.Null):
+        elif dtype == pl.Null:
             return 'Null'
-        elif any(
-            dtype.is_(x) for x in (
-                pl.String,
-                pl.Categorical,
-                pl.Enum,
-                )
+        elif dtype.base_type() in (
+            pl.String,
+            pl.Categorical,
+            pl.Enum,
             ):
             return 'String'
 
